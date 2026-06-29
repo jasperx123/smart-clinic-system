@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Clinic | Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=8" />
+</head>
+<body class="dashboard-page">
+  <header class="header">
+    <div class="container nav">
+      <a class="brand" href="index.html"><span class="brand-mark">SC</span><span><strong>Smart Clinic</strong><small>Care that stays on schedule</small></span></a>
+      <nav>
+        <a href="index.html">Home</a>
+        <a href="appointments.html">Appointments</a>
+        <a class="active" href="dashboard.html">Dashboard</a>
+        <a href="login.html">Login</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="grid-3">
+      <article class="card mini-card"><h3 id="kpi-total">0</h3><p>Today's Appointments</p></article>
+      <article class="card mini-card"><h3 id="kpi-booked">0</h3><p>Booked</p></article>
+      <article class="card mini-card"><h3 id="kpi-active-doctors">0</h3><p>Doctors Active</p></article>
+    </section>
+
+    <section class="card">
+      <h2>Today's Schedule</h2>
+      <div class="table-wrap">
+        <table>
+          <tbody id="dashboard-list"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-head">
+        <h2>Patient Record Retrieval</h2>
+        <p class="muted">Search patient name and fetch summary instantly.</p>
+      </div>
+      <div class="record-search">
+        <input id="record-search-input" type="text" placeholder="Enter patient name (e.g., Riya Sharma)" />
+        <button id="record-search-btn" class="btn btn-secondary" type="button">Retrieve Record</button>
+      </div>
+      <div id="record-result" class="record-result muted">No search yet.</div>
+    </section>
+  </main>
+
+  <footer class="footer"><div class="container"></div></footer>
+  <script src="app.js?v=9"></script>
+</body>
+</html>

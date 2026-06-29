@@ -1,0 +1,42 @@
+{% extends "clinic/base.html" %}
+
+{% block title %}Smart Clinic | Dashboard{% endblock %}
+{% block body_class %}dashboard-page{% endblock %}
+
+{% block content %}
+<section class="grid-3">
+  <article class="card mini-card"><h3>{{ total }}</h3><p>Today's Appointments</p></article>
+  <article class="card mini-card"><h3>{{ booked }}</h3><p>Booked</p></article>
+  <article class="card mini-card"><h3>{{ active_doctors }}</h3><p>Doctors Active</p></article>
+</section>
+
+<section class="card">
+  <h2>Today's Schedule ({{ today }})</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Time</th>
+          <th>Patient</th>
+          <th>Doctor</th>
+          <th>Department</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+          <tr>
+            <td>{{ item.time|time:"h:i A" }}</td>
+            <td>{{ item.patient.get_full_name|default:item.patient.username }}</td>
+            <td>{{ item.doctor.get_full_name|default:item.doctor.username }}</td>
+            <td>{{ item.department }}</td>
+            <td><span class="pill">{{ item.status }}</span></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5">No appointments for today.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,247 @@
+{% extends "clinic/base.html" %}
+
+{% block title %}Smart Clinic | Home{% endblock %}
+{% block body_class %}home-page{% endblock %}
+
+{% block content %}
+<section class="hero card">
+  <div>
+    <p class="eyebrow">Clinic Management Platform</p>
+    <h1>Fast booking, clear schedules, and smooth patient flow.</h1>
+    <p class="muted">View doctors currently available, sign in as patient, and book appointments without conflicts.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{% url 'clinic:appointments' %}">Book Appointment</a>
+      <a class="btn btn-secondary" href="{% url 'clinic:dashboard' %}">Open Dashboard</a>
+    </div>
+  </div>
+  <div class="stats-grid">
+    <article class="mini-card"><h3>{{ doctor_cards|length }}</h3><p>Doctors Listed</p></article>
+    <article class="mini-card"><h3>10-40m</h3><p>Consultation Window</p></article>
+    <article class="mini-card"><h3>24/7</h3><p>Schedule Access</p></article>
+    <article class="mini-card"><h3>Secure</h3><p>Role-based Login</p></article>
+  </div>
+</section>
+
+<section class="grid-3">
+  <article class="card feature">
+    <h2>General Checkups</h2>
+    <p class="muted">Quick consultation support for fever, cold, cough, and routine health concerns.</p>
+  </article>
+  <article class="card feature">
+    <h2>Specialist Departments</h2>
+    <p class="muted">Dental, dermatology, pediatrics, and general medicine booking in one interface.</p>
+  </article>
+  <article class="card feature">
+    <h2>Clinic Desk Operations</h2>
+    <p class="muted">Smooth appointment handling and instant visibility for staff and doctors.</p>
+  </article>
+</section>
+
+<section class="card">
+  <div class="section-head">
+    <h2>Find Your Doctor</h2>
+    <p class="muted">Filter by specialization and book an appointment with available doctors.</p>
+  </div>
+
+  <!-- Specialization Filter Bar -->
+  <div class="filter-bar">
+    <div class="filter-group">
+      <label for="specialty-filter">Filter by Specialty:</label>
+      <select id="specialty-filter" class="filter-select">
+        <option value="">All Specializations</option>
+        <option value="General Medicine">General Medicine</option>
+        <option value="Pediatrics">Pediatrics</option>
+        <option value="Dermatology">Dermatology</option>
+        <option value="Dental">Dental</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label for="availability-filter">Availability:</label>
+      <select id="availability-filter" class="filter-select">
+        <option value="">All Doctors</option>
+        <option value="available">Available Now</option>
+        <option value="unavailable">Currently Unavailable</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Doctor Cards Grid -->
+  <div class="doctor-grid" id="doctor-grid">
+    {% for doctor in doctor_cards %}
+      <article class="doctor-card" data-specialty="{{ doctor.specialty }}" data-available="{{ doctor.is_available|yesno:'true,false' }}">
+        <div class="doctor-header">
+          <div class="doctor-info">
+            <h3>{{ doctor.name }}</h3>
+            <span class="specialty-badge">{{ doctor.specialty }}</span>
+          </div>
+          <div class="availability-status">
+            <span class="status-dot {% if doctor.is_available %}status-open{% else %}status-closed{% endif %}"></span>
+            <span class="status-text">{{ doctor.status }}</span>
+          </div>
+        </div>
+        
+        <div class="doctor-details">
+          <p class="tomorrow-info">{{ doctor.tomorrow }}</p>
+        </div>
+        
+        <div class="doctor-actions">
+          <a class="btn btn-primary doctor-book-btn" href="{% url 'clinic:appointments' %}?doctor={{ doctor.username }}">View Schedule</a>
+        </div>
+      </article>
+    {% empty %}
+      <div class="no-doctors">
+        <p class="muted">No doctor profiles found yet. Add doctor users from Django admin.</p>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+<style>
+.filter-bar {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 2rem;
+  padding: 1rem;
+  background: #f8f9fa;
+  border-radius: 8px;
+  flex-wrap: wrap;
+}
+
+.filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 200px;
+}
+
+.filter-group label {
+  font-weight: 600;
+  color: #333;
+}
+
+.filter-select {
+  padding: 0.5rem;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  background: white;
+}
+
+.doctor-card {
+  border: 1px solid #e1e5e9;
+  border-radius: 12px;
+  padding: 1.5rem;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.doctor-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.doctor-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 1rem;
+}
+
+.doctor-info h3 {
+  margin: 0 0 0.5rem 0;
+  color: #333;
+}
+
+.specialty-badge {
+  display: inline-block;
+  background: #e3f2fd;
+  color: #1976d2;
+  padding: 0.25rem 0.75rem;
+  border-radius: 12px;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.availability-status {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.status-text {
+  font-size: 0.875rem;
+  color: #666;
+}
+
+.doctor-details {
+  margin-bottom: 1.5rem;
+}
+
+.tomorrow-info {
+  color: #666;
+  font-size: 0.875rem;
+  margin: 0;
+}
+
+.doctor-actions {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.doctor-book-btn {
+  flex: 1;
+  text-align: center;
+}
+
+.no-doctors {
+  text-align: center;
+  padding: 2rem;
+  background: #f8f9fa;
+  border-radius: 8px;
+  margin: 1rem 0;
+}
+
+.doctor-card.hidden {
+  display: none;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const specialtyFilter = document.getElementById('specialty-filter');
+  const availabilityFilter = document.getElementById('availability-filter');
+  const doctorCards = document.querySelectorAll('.doctor-card');
+
+  function filterDoctors() {
+    const specialtyValue = specialtyFilter.value.toLowerCase();
+    const availabilityValue = availabilityFilter.value;
+
+    doctorCards.forEach(card => {
+      const cardSpecialty = card.dataset.specialty.toLowerCase();
+      const cardAvailable = card.dataset.available === 'true';
+
+      let showCard = true;
+
+      // Filter by specialty
+      if (specialtyValue && !cardSpecialty.includes(specialtyValue)) {
+        showCard = false;
+      }
+
+      // Filter by availability
+      if (availabilityValue === 'available' && !cardAvailable) {
+        showCard = false;
+      } else if (availabilityValue === 'unavailable' && cardAvailable) {
+        showCard = false;
+      }
+
+      if (showCard) {
+        card.classList.remove('hidden');
+      } else {
+        card.classList.add('hidden');
+      }
+    });
+  }
+
+  specialtyFilter.addEventListener('change', filterDoctors);
+  availabilityFilter.addEventListener('change', filterDoctors);
+});
+</script>
+{% endblock %}

@@ -1,0 +1,540 @@
+{% extends "clinic/base.html" %}
+
+{% block title %}Smart Clinic | Appointments{% endblock %}
+{% block body_class %}appointments-page{% endblock %}
+
+{% block content %}
+<div class="appointments-shell">
+  <!-- Multi-Step Booking Module -->
+  <section class="card booking-card">
+    <p class="eyebrow">Book Appointment</p>
+    <h1>Schedule Your Visit</h1>
+
+    <!-- Step Indicators -->
+    <div class="booking-steps">
+      <div class="step active" data-step="1">
+        <span class="step-number">1</span>
+        <span class="step-title">Select Doctor</span>
+      </div>
+      <div class="step" data-step="2">
+        <span class="step-number">2</span>
+        <span class="step-title">Choose Date & Time</span>
+      </div>
+      <div class="step" data-step="3">
+        <span class="step-number">3</span>
+        <span class="step-title">Review & Confirm</span>
+      </div>
+    </div>
+
+    <!-- Step 1: Doctor Selection -->
+    <div class="booking-step active" id="step-1">
+      <div class="step-header">
+        <h3>Step 1: Select Your Doctor</h3>
+        <p class="muted">Choose a specialist based on your needs</p>
+      </div>
+      
+      <div class="doctor-selection-grid">
+        {% for doctor in available_doctors %}
+          <div class="doctor-option" data-doctor="{{ doctor.id }}" data-specialty="{{ doctor.specialty }}">
+            <div class="doctor-option-header">
+              <h4>{{ doctor.name }}</h4>
+              <span class="specialty-tag">{{ doctor.specialty }}</span>
+            </div>
+            <div class="doctor-option-status">
+              <span class="status-dot {% if doctor.is_available %}status-open{% else %}status-closed{% endif %}"></span>
+              <span class="status-text">{{ doctor.status }}</span>
+            </div>
+            <button class="btn btn-outline select-doctor-btn" data-doctor="{{ doctor.id }}">Select</button>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Step 2: Date & Time Selection -->
+    <div class="booking-step" id="step-2">
+      <div class="step-header">
+        <h3>Step 2: Choose Date & Time</h3>
+        <p class="muted">Select your preferred consultation time</p>
+      </div>
+
+      <form method="post" id="booking-form" class="form-grid">
+        {% csrf_token %}
+        <input type="hidden" name="doctor" id="selected-doctor" value="">
+        
+        <label>
+          Selected Doctor
+          <input type="text" id="doctor-display" readonly class="readonly-input">
+        </label>
+        
+        <label>
+          Date
+          {{ form.date }}
+          {{ form.date.errors }}
+        </label>
+        
+        <label>
+          Time
+          {{ form.time }}
+          {{ form.time.errors }}
+        </label>
+        
+        <label>
+          Consultation Duration
+          {{ form.duration }}
+          {{ form.duration.errors }}
+        </label>
+        
+        <label class="wide">
+          Reason for Visit
+          {{ form.reason }}
+          {{ form.reason.errors }}
+        </label>
+        
+        <div class="step-actions">
+          <button type="button" class="btn btn-secondary" id="back-to-step-1">Back</button>
+          <button type="button" class="btn btn-primary" id="proceed-to-step-3">Continue to Review</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Step 3: Review & Confirm -->
+    <div class="booking-step" id="step-3">
+      <div class="step-header">
+        <h3>Step 3: Review & Confirm</h3>
+        <p class="muted">Please review your appointment details</p>
+      </div>
+
+      <div class="review-summary">
+        <div class="summary-item">
+          <span class="summary-label">Doctor:</span>
+          <span class="summary-value" id="review-doctor">-</span>
+        </div>
+        <div class="summary-item">
+          <span class="summary-label">Specialty:</span>
+          <span class="summary-value" id="review-specialty">-</span>
+        </div>
+        <div class="summary-item">
+          <span class="summary-label">Date:</span>
+          <span class="summary-value" id="review-date">-</span>
+        </div>
+        <div class="summary-item">
+          <span class="summary-label">Time:</span>
+          <span class="summary-value" id="review-time">-</span>
+        </div>
+        <div class="summary-item">
+          <span class="summary-label">Duration:</span>
+          <span class="summary-value" id="review-duration">-</span>
+        </div>
+        <div class="summary-item">
+          <span class="summary-label">Reason:</span>
+          <span class="summary-value" id="review-reason">-</span>
+        </div>
+      </div>
+
+      <div class="step-actions">
+        <button type="button" class="btn btn-secondary" id="back-to-step-2">Back</button>
+        <button type="submit" class="btn btn-primary" id="confirm-appointment">Confirm Appointment</button>
+      </div>
+    </div>
+
+    <!-- Error Messages -->
+    {% if form.non_field_errors %}
+      <div class="record-result priority-urgent">{{ form.non_field_errors }}</div>
+    {% endif %}
+    {% if suggested_slots %}
+      <div class="record-result slot-suggestion-box">
+        <p class="slot-suggestion-title">Available slots on {{ suggestion_date }}:</p>
+        <div class="slot-chip-wrap">
+          {% for slot in suggested_slots %}
+            <span class="slot-chip">{{ slot }}</span>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+  </section>
+
+  <!-- Appointment List Section -->
+  <section class="card manage-card">
+    <div class="section-head">
+      <h2>Your Appointments</h2>
+      <p class="muted">View and manage your scheduled appointments</p>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Doctor</th>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Duration</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in items %}
+            <tr>
+              <td>{{ item.doctor.get_full_name|default:item.doctor.username }}</td>
+              <td>{{ item.date }}</td>
+              <td>{{ item.time|time:"h:i A" }}</td>
+              <td>{{ item.duration }} min</td>
+              <td><span class="pill">{{ item.status }}</span></td>
+              <td>
+                <div class="action-row">
+                  <form method="post" action="{% url 'clinic:appointment_action' item.id %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="cancel" />
+                    <button class="btn btn-danger" type="submit">Cancel</button>
+                  </form>
+                </div>
+                <form method="post" action="{% url 'clinic:appointment_action' item.id %}" class="form-grid" style="margin-top:8px;grid-template-columns:1fr;">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="reschedule" />
+                  <label>Date {{ reschedule_form.date }}</label>
+                  <label>Time {{ reschedule_form.time }}</label>
+                  <label>Duration {{ reschedule_form.duration }}</label>
+                  <button class="btn btn-secondary" type="submit">Reschedule</button>
+                </form>
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="6">No appointments yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<style>
+/* Multi-Step Booking Styles */
+.booking-steps {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 2rem;
+  padding: 1rem;
+  background: #f8f9fa;
+  border-radius: 8px;
+}
+
+.step {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex: 1;
+  opacity: 0.5;
+  transition: opacity 0.3s;
+}
+
+.step.active {
+  opacity: 1;
+}
+
+.step-number {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #e9ecef;
+  color: #6c757d;
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+
+.step.active .step-number {
+  background: #007bff;
+  color: white;
+}
+
+.step-title {
+  font-size: 0.875rem;
+  color: #495057;
+}
+
+.booking-step {
+  display: none;
+}
+
+.booking-step.active {
+  display: block;
+}
+
+.step-header {
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #e9ecef;
+}
+
+.step-header h3 {
+  margin: 0 0 0.5rem 0;
+  color: #333;
+}
+
+.step-header p {
+  margin: 0;
+  color: #6c757d;
+  font-size: 0.875rem;
+}
+
+.doctor-selection-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.doctor-option {
+  border: 1px solid #e1e5e9;
+  border-radius: 8px;
+  padding: 1rem;
+  transition: all 0.2s;
+}
+
+.doctor-option:hover {
+  border-color: #007bff;
+  box-shadow: 0 2px 8px rgba(0,123,255,0.1);
+}
+
+.doctor-option.selected {
+  border-color: #007bff;
+  background: #f8f9ff;
+}
+
+.doctor-option-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 1rem;
+}
+
+.doctor-option-header h4 {
+  margin: 0;
+  color: #333;
+}
+
+.specialty-tag {
+  display: inline-block;
+  background: #e3f2fd;
+  color: #1976d2;
+  padding: 0.25rem 0.75rem;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.doctor-option-status {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.readonly-input {
+  background: #f8f9fa;
+  border: 1px solid #e9ecef;
+  color: #6c757d;
+}
+
+.review-summary {
+  background: #f8f9fa;
+  padding: 1.5rem;
+  border-radius: 8px;
+  margin-bottom: 1.5rem;
+}
+
+.summary-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid #e9ecef;
+}
+
+.summary-item:last-child {
+  border-bottom: none;
+}
+
+.summary-label {
+  font-weight: 600;
+  color: #333;
+}
+
+.summary-value {
+  color: #495057;
+}
+
+.step-actions {
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+  margin-top: 2rem;
+}
+
+.step-actions .btn {
+  flex: 1;
+}
+
+@media (max-width: 768px) {
+  .booking-steps {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  
+  .step {
+    justify-content: flex-start;
+  }
+  
+  .doctor-selection-grid {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  let selectedDoctor = null;
+  let bookingData = {};
+  
+  const steps = {
+    1: document.getElementById('step-1'),
+    2: document.getElementById('step-2'),
+    3: document.getElementById('step-3')
+  };
+  
+  const stepIndicators = document.querySelectorAll('.step');
+  const doctorOptions = document.querySelectorAll('.doctor-option');
+  const doctorDisplay = document.getElementById('doctor-display');
+  const selectedDoctorInput = document.getElementById('selected-doctor');
+  
+  // Doctor selection
+  document.querySelectorAll('.select-doctor-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      const doctorUsername = this.dataset.doctor;
+      const doctorOption = this.closest('.doctor-option');
+      
+      // Remove previous selection
+      document.querySelectorAll('.doctor-option').forEach(opt => opt.classList.remove('selected'));
+      
+      // Add selection to current
+      doctorOption.classList.add('selected');
+      selectedDoctor = doctorUsername;
+      
+      // Update display
+      const doctorName = doctorOption.querySelector('h4').textContent;
+      const specialty = doctorOption.querySelector('.specialty-tag').textContent;
+      doctorDisplay.value = `${doctorName} - ${specialty}`;
+      selectedDoctorInput.value = doctorUsername;
+      
+      // Auto-proceed to step 2
+      setTimeout(() => showStep(2), 300);
+    });
+  });
+  
+  // Navigation buttons
+  document.getElementById('back-to-step-1')?.addEventListener('click', () => showStep(1));
+  document.getElementById('back-to-step-2')?.addEventListener('click', () => showStep(2));
+  document.getElementById('proceed-to-step-3')?.addEventListener('click', populateReviewStep);
+  document.getElementById('confirm-appointment')?.addEventListener('click', submitBooking);
+  
+  function showStep(stepNumber) {
+    // Hide all steps
+    Object.values(steps).forEach(step => step.classList.remove('active'));
+    
+    // Remove active from all indicators
+    stepIndicators.forEach(indicator => indicator.classList.remove('active'));
+    
+    // Show current step and activate indicator
+    steps[stepNumber].classList.add('active');
+    document.querySelector(`.step[data-step="${stepNumber}"]`).classList.add('active');
+    
+    // Scroll to top
+    steps[stepNumber].scrollIntoView({ behavior: 'smooth' });
+  }
+  
+  function populateReviewStep() {
+    const form = document.getElementById('booking-form');
+    const date = form.querySelector('[name="date"]').value;
+    const time = form.querySelector('[name="time"]').value;
+    const duration = form.querySelector('[name="duration"]').value;
+    const reason = form.querySelector('[name="reason"]').value;
+    
+    bookingData = {
+      doctor: doctorDisplay.value,
+      date: date,
+      time: time,
+      duration: duration,
+      reason: reason
+    };
+    
+    // Update review summary
+    document.getElementById('review-doctor').textContent = bookingData.doctor;
+    document.getElementById('review-specialty').textContent = selectedDoctor ? 
+      document.querySelector(`[data-doctor="${selectedDoctor}"]`).dataset.specialty : '-';
+    document.getElementById('review-date').textContent = date;
+    document.getElementById('review-time').textContent = time;
+    document.getElementById('review-duration').textContent = duration + ' min';
+    document.getElementById('review-reason').textContent = reason || 'Not specified';
+    
+    showStep(3);
+  }
+  
+  function submitBooking() {
+    const form = document.getElementById('booking-form');
+    form.submit();
+  }
+});
+</script>
+    <div class="section-head">
+      <h2>Manage Your Appointments</h2>
+      <p class="muted">Cancel or reschedule with 10 to 40 minutes duration slots.</p>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Doctor</th>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Duration</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in items %}
+            <tr>
+              <td>{{ item.doctor.get_full_name|default:item.doctor.username }}</td>
+              <td>{{ item.date }}</td>
+              <td>{{ item.time|time:"h:i A" }}</td>
+              <td>{{ item.duration }} min</td>
+              <td><span class="pill">{{ item.status }}</span></td>
+              <td>
+                <div class="action-row">
+                  <form method="post" action="{% url 'clinic:appointment_action' item.id %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="cancel" />
+                    <button class="btn btn-danger" type="submit">Cancel</button>
+                  </form>
+                </div>
+                <form method="post" action="{% url 'clinic:appointment_action' item.id %}" class="form-grid" style="margin-top:8px;grid-template-columns:1fr;">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="reschedule" />
+                  <label>Date {{ reschedule_form.date }}</label>
+                  <label>Time {{ reschedule_form.time }}</label>
+                  <label>Duration {{ reschedule_form.duration }}</label>
+                  <button class="btn btn-secondary" type="submit">Reschedule</button>
+                </form>
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="7">No appointments yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}

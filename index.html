@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Clinic | Home</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=8" />
+</head>
+<body class="home-page">
+  <header class="header">
+    <div class="container nav">
+      <a class="brand" href="index.html">
+        <span class="brand-mark">SC</span>
+        <span>
+          <strong>Smart Clinic</strong>
+          <small>Care that stays on schedule</small>
+        </span>
+      </a>
+      <nav>
+        <a class="active" href="index.html">Home</a>
+        <a href="appointments.html">Appointments</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="login.html">Login</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero card">
+      <div>
+        <p class="eyebrow">Clinic Management Frontend</p>
+        <h1>Fast booking, clear schedules, and smooth patient flow.</h1>
+        <p class="muted">See available doctors in real time and book instantly after secure patient login.</p>
+        <div class="actions">
+          <a class="btn btn-primary require-patient" href="appointments.html">Book Appointment</a>
+          <a class="btn btn-secondary" href="dashboard.html">Open Dashboard</a>
+        </div>
+      </div>
+      <div class="stats-grid">
+        <article class="mini-card"><h3>46</h3><p>Appointments Today</p></article>
+        <article class="mini-card"><h3>08</h3><p>Patients Waiting</p></article>
+        <article class="mini-card"><h3>07</h3><p>Doctors On Duty</p></article>
+        <article class="mini-card"><h3>4m</h3><p>Average Check-In Time</p></article>
+      </div>
+    </section>
+
+    <section class="grid-3">
+      <article class="card feature">
+        <h2>General Checkups</h2>
+        <p class="muted">Quick consultation support for fever, cold, cough, and routine health concerns.</p>
+      </article>
+      <article class="card feature">
+        <h2>Specialist Departments</h2>
+        <p class="muted">Dental, dermatology, pediatrics, and general medicine appointments in one place.</p>
+      </article>
+      <article class="card feature">
+        <h2>Clinic Desk Operations</h2>
+        <p class="muted">Manage daily patient flow, schedules, and records through a simple interface.</p>
+      </article>
+    </section>
+
+    <section class="card">
+      <div class="section-head">
+        <h2>Doctors Available Now</h2>
+        <p class="muted">Choose an available doctor to start your booking.</p>
+      </div>
+      <div class="doctor-grid" id="available-doctors"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      
+    </div>
+  </footer>
+  <script src="app.js?v=9"></script>
+</body>
+</html>

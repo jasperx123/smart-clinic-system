@@ -1,0 +1,174 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Smart Clinic{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{% static 'clinic/css/styles.css' %}" />
+</head>
+<body class="{% block body_class %}home-page{% endblock %}">
+  <header class="header">
+    <div class="container nav">
+      <a class="brand" href="{% url 'clinic:home' %}">
+        <span class="brand-mark">SC</span>
+        <span>
+          <strong>Smart Clinic</strong>
+          <small>Care that stays on schedule</small>
+        </span>
+      </a>
+      <nav>
+        <a class="{% if request.resolver_match.url_name == 'home' %}active{% endif %}" href="{% url 'clinic:home' %}">Home</a>
+        <a class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'clinic:dashboard' %}">Dashboard</a>
+        {% if request.user.is_authenticated %}
+          {% if user_role == 'patient' or request.user.is_superuser %}
+            <a class="{% if request.resolver_match.url_name == 'appointments' %}active{% endif %}" href="{% url 'clinic:appointments' %}">Appointments</a>
+            <a class="{% if request.resolver_match.url_name == 'patient' %}active{% endif %}" href="{% url 'clinic:patient' %}">My Page</a>
+          {% endif %}
+          {% if user_role == 'doctor' or request.user.is_superuser %}
+            <a class="{% if request.resolver_match.url_name == 'doctor' %}active{% endif %}" href="{% url 'clinic:doctor' %}">Doctor Page</a>
+          {% endif %}
+          <a class="{% if request.resolver_match.url_name == 'account' %}active{% endif %}" href="{% url 'clinic:account' %}">Account</a>
+        {% else %}
+          <a class="{% if request.resolver_match.url_name == 'appointments' %}active{% endif %}" href="{% url 'clinic:appointments' %}">Appointments</a>
+        {% endif %}
+        {% if request.user.is_authenticated %}
+          <a href="{% url 'clinic:logout' %}">Logout</a>
+        {% else %}
+          <a class="{% if request.resolver_match.url_name == 'login' %}active{% endif %}" href="{% url 'clinic:login' %}?role=patient&returnTo=home">Login</a>
+          <a class="{% if request.resolver_match.url_name == 'register' %}active{% endif %}" href="{% url 'clinic:register' %}">Register</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    {% if messages %}
+      {% for message in messages %}
+        <div class="record-result {% if message.tags == 'error' %}priority-urgent{% endif %}">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <div class="container"></div>
+  </footer>
+  <script>
+    document.querySelectorAll(".password-toggle").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        const targetId = btn.getAttribute("data-target");
+        const input = document.getElementById(targetId);
+        if (!input) return;
+        if (input.type === "password") {
+          input.type = "text";
+          btn.classList.add("is-visible");
+          btn.setAttribute("aria-label", "Hide password");
+          btn.setAttribute("title", "Hide password");
+        } else {
+          input.type = "password";
+          btn.classList.remove("is-visible");
+          btn.setAttribute("aria-label", "Show password");
+          btn.setAttribute("title", "Show password");
+        }
+      });
+    });
+
+    (function initSmartTimePicker() {
+      const START_MIN = 9 * 60;
+      const END_MIN = 17 * 60 + 50;
+      const STEP = 10;
+
+      const slots = [];
+      for (let mins = START_MIN; mins <= END_MIN; mins += STEP) {
+        const h = Math.floor(mins / 60);
+        const m = mins % 60;
+        slots.push(`${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`);
+      }
+
+      function to12(time24) {
+        const [hh, mm] = time24.split(":").map(Number);
+        const period = hh >= 12 ? "PM" : "AM";
+        const hour12 = ((hh + 11) % 12) + 1;
+        return `${hour12}:${String(mm).padStart(2, "0")} ${period}`;
+      }
+
+      function closeAll(exceptPanel) {
+        document.querySelectorAll(".smart-time-panel.open").forEach((panel) => {
+          if (panel !== exceptPanel) panel.classList.remove("open");
+        });
+      }
+
+      document.querySelectorAll("input.smart-time-field").forEach((input) => {
+        if (input.dataset.smartTimeReady === "1") return;
+        input.dataset.smartTimeReady = "1";
+        input.readOnly = true;
+
+        if (/^\d{2}:\d{2}:\d{2}$/.test(input.value)) {
+          input.value = input.value.slice(0, 5);
+        }
+
+        const wrap = document.createElement("div");
+        wrap.className = "smart-time-wrap";
+        input.parentNode.insertBefore(wrap, input);
+        wrap.appendChild(input);
+
+        const toggle = document.createElement("button");
+        toggle.type = "button";
+        toggle.className = "smart-time-toggle";
+        toggle.setAttribute("aria-label", "Open time slots");
+        toggle.textContent = "v";
+        wrap.appendChild(toggle);
+
+        const panel = document.createElement("div");
+        panel.className = "smart-time-panel";
+        wrap.appendChild(panel);
+
+        slots.forEach((slot) => {
+          const option = document.createElement("button");
+          option.type = "button";
+          option.className = "smart-time-option";
+          option.textContent = to12(slot);
+          option.dataset.value = slot;
+          option.addEventListener("click", () => {
+            input.value = slot;
+            panel.classList.remove("open");
+            input.dispatchEvent(new Event("change", { bubbles: true }));
+          });
+          panel.appendChild(option);
+        });
+
+        function openPanel() {
+          closeAll(panel);
+          panel.classList.add("open");
+          const active = panel.querySelector(`.smart-time-option[data-value="${input.value}"]`);
+          panel.querySelectorAll(".smart-time-option.active").forEach((item) => item.classList.remove("active"));
+          if (active) {
+            active.classList.add("active");
+            active.scrollIntoView({ block: "nearest" });
+          }
+        }
+
+        input.addEventListener("click", (event) => {
+          event.stopPropagation();
+          openPanel();
+        });
+
+        toggle.addEventListener("click", (event) => {
+          event.stopPropagation();
+          if (panel.classList.contains("open")) {
+            panel.classList.remove("open");
+          } else {
+            openPanel();
+          }
+        });
+      });
+
+      document.addEventListener("click", () => closeAll(null));
+    })();
+  </script>
+</body>
+</html>

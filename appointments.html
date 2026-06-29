@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Clinic | Appointments</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=8" />
+</head>
+<body class="appointments-page">
+  <header class="header">
+    <div class="container nav">
+      <a class="brand" href="index.html"><span class="brand-mark">SC</span><span><strong>Smart Clinic</strong><small>Care that stays on schedule</small></span></a>
+      <nav>
+        <a href="index.html">Home</a>
+        <a class="active" href="appointments.html">Appointments</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="login.html">Login</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container appointments-shell">
+    <section class="card booking-card">
+      <p class="eyebrow">Patient Booking</p>
+      <h1>Book an Appointment</h1>
+      <form class="form-grid" id="booking-form">
+        <label>Patient Name<input id="patient-name" type="text" placeholder="Enter full name" required /></label>
+        <label>
+          Select Doctor
+          <select id="doctor" required>
+            <option value="">Choose a doctor</option>
+            <option value="Dr. Aisha Raman">Dr. Aisha Raman - General Medicine</option>
+            <option value="Dr. Neel Verma">Dr. Neel Verma - Pediatrics</option>
+            <option value="Dr. Kavya Menon">Dr. Kavya Menon - Dermatology</option>
+            <option value="Dr. Rohit Sen">Dr. Rohit Sen - Dental</option>
+          </select>
+        </label>
+        <label>Date<input id="appointment-date" type="date" required /></label>
+        <label>Time<input id="appointment-time" type="time" required /></label>
+        <label>
+          Consultation Duration
+          <select id="appointment-duration" required>
+            <option value="10">10 minutes</option>
+            <option value="20" selected>20 minutes</option>
+            <option value="30">30 minutes</option>
+            <option value="40">40 minutes</option>
+          </select>
+        </label>
+        <label class="wide">Reason<textarea id="reason" rows="4" placeholder="Symptoms / purpose"></textarea></label>
+        <button class="btn btn-primary wide" type="submit">Confirm Appointment</button>
+        <p class="wide form-note" id="booking-message"></p>
+      </form>
+    </section>
+
+    <section class="card manage-card">
+      <div class="section-head">
+        <h2>Manage Your Appointments</h2>
+        <p class="muted">Reschedule or cancel from this list in one click.</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Doctor</th>
+              <th>Date</th>
+              <th>Time</th>
+              <th>Duration</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="appointments-list"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer"><div class="container"></div></footer>
+  <script src="app.js?v=9"></script>
+</body>
+</html>

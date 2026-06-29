@@ -1,0 +1,64 @@
+{% extends "clinic/base.html" %}
+
+{% block title %}Smart Clinic | Login{% endblock %}
+{% block body_class %}login-page{% endblock %}
+
+{% block content %}
+<section class="auth-center">
+  <section class="card auth-card">
+    <p class="eyebrow">{% if role == 'doctor' %}Doctor Access{% else %}Secure Access{% endif %}</p>
+    <h1>{% if role == 'doctor' %}Doctor Login{% else %}Patient Login{% endif %}</h1>
+    <div class="login-mode">
+      {% if role == 'doctor' %}
+        Upload prescriptions and manage unavailability updates.
+      {% else %}
+        Book appointments and manage your consultation requests.
+      {% endif %}
+    </div>
+
+    {% if form.non_field_errors %}
+      <div class="record-result priority-urgent">{{ form.non_field_errors }}</div>
+    {% endif %}
+
+    <form method="post" class="form-grid" id="login-form">
+      {% csrf_token %}
+      <label>
+        Username
+        {{ form.username }}
+        {{ form.username.errors }}
+      </label>
+      <label>
+        Password
+        <div class="password-wrap">
+          {{ form.password }}
+          <button class="password-toggle" type="button" data-target="{{ form.password.id_for_label }}" aria-label="Show password" title="Show password">
+            <span class="eye-symbol" aria-hidden="true"></span>
+          </button>
+        </div>
+        {{ form.password.errors }}
+      </label>
+      <label>
+        {% if role == 'doctor' %}Medical Registration ID{% else %}Mobile Number{% endif %}
+        {{ form.extra }}
+        {{ form.extra.errors }}
+      </label>
+      {% if form.errors and not form.non_field_errors %}
+        <div class="record-result priority-urgent wide">Invalid login details. Please verify all fields and try again.</div>
+      {% endif %}
+      <button class="btn btn-primary wide" type="submit">Sign In</button>
+    </form>
+
+    <div class="doctor-login-link">
+      {% if role == 'doctor' %}
+        <p class="muted">Need patient login instead?</p>
+        <a class="text-link" href="{% url 'clinic:login' %}?role=patient&returnTo=appointments">Patient Login</a>
+      {% else %}
+        <p class="muted">Are you a doctor?</p>
+        <a class="text-link" href="{% url 'clinic:login' %}?role=doctor&returnTo=doctor">Doctor Login</a>
+        <p class="muted">New patient?</p>
+        <a class="text-link" href="{% url 'clinic:register' %}">Create Patient Account</a>
+      {% endif %}
+    </div>
+  </section>
+</section>
+{% endblock %}

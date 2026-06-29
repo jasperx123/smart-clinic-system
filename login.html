@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Clinic | Login</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=8" />
+</head>
+<body class="login-page">
+  <header class="header">
+    <div class="container nav">
+      <a class="brand" href="index.html"><span class="brand-mark">SC</span><span><strong>Smart Clinic</strong><small>Care that stays on schedule</small></span></a>
+      <nav>
+        <a href="index.html">Home</a>
+        <a href="appointments.html">Appointments</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a class="active" href="login.html">Login</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container auth-center">
+    <section class="card auth-card">
+      <p class="eyebrow" id="login-eyebrow">Secure Access</p>
+      <h1 id="login-title">Patient Login</h1>
+      <div class="login-mode" id="login-mode-note">Book appointments and manage your consultation requests.</div>
+      <form class="form-grid" id="login-form">
+        <label>Username<input id="username" type="text" placeholder="Enter username" required /></label>
+        <label>Password<input id="password" type="password" placeholder="Enter password" required /></label>
+        <label id="extra-label">Mobile Number<input id="extra-input" type="text" placeholder="Enter mobile number" pattern="[6-9][0-9]{9}" maxlength="10" inputmode="numeric" required /></label>
+        <button class="btn btn-primary wide" type="submit">Sign In</button>
+        <p id="login-message" class="form-note wide"></p>
+      </form>
+      <div class="doctor-login-link" id="role-switch">
+        <p class="muted" id="switch-text">Are you a doctor?</p>
+        <a class="text-link" id="switch-link" href="login.html?role=doctor&returnTo=doctor.html">Doctor Login</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer"><div class="container"></div></footer>
+  <script src="app.js?v=9"></script>
+</body>
+</html>

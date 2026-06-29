@@ -1,0 +1,63 @@
+{% extends "clinic/base.html" %}
+
+{% block title %}Smart Clinic | Account{% endblock %}
+{% block body_class %}login-page{% endblock %}
+
+{% block content %}
+<section class="auth-center">
+  <section class="card auth-card">
+    <p class="eyebrow">Account Settings</p>
+    <h1>Profile</h1>
+
+    <form method="post" class="form-grid" id="login-form">
+      {% csrf_token %}
+      <input type="hidden" name="form_type" value="profile" />
+      <label>First Name {{ profile_form.first_name }} {{ profile_form.first_name.errors }}</label>
+      <label>Last Name {{ profile_form.last_name }} {{ profile_form.last_name.errors }}</label>
+      <label>Email {{ profile_form.email }} {{ profile_form.email.errors }}</label>
+      <button class="btn btn-primary wide" type="submit">Save Profile</button>
+    </form>
+  </section>
+
+  <section class="card auth-card">
+    <p class="eyebrow">Security</p>
+    <h1>Change Password</h1>
+
+    <form method="post" class="form-grid" id="login-form">
+      {% csrf_token %}
+      <input type="hidden" name="form_type" value="password" />
+      <label>
+        Current Password
+        <div class="password-wrap">
+          {{ password_form.old_password }}
+          <button class="password-toggle" type="button" data-target="{{ password_form.old_password.id_for_label }}" aria-label="Show password" title="Show password">
+            <span class="eye-symbol" aria-hidden="true"></span>
+          </button>
+        </div>
+        {{ password_form.old_password.errors }}
+      </label>
+      <label>
+        New Password
+        <div class="password-wrap">
+          {{ password_form.new_password1 }}
+          <button class="password-toggle" type="button" data-target="{{ password_form.new_password1.id_for_label }}" aria-label="Show password" title="Show password">
+            <span class="eye-symbol" aria-hidden="true"></span>
+          </button>
+        </div>
+        {{ password_form.new_password1.errors }}
+      </label>
+      <label>
+        Confirm New Password
+        <div class="password-wrap">
+          {{ password_form.new_password2 }}
+          <button class="password-toggle" type="button" data-target="{{ password_form.new_password2.id_for_label }}" aria-label="Show password" title="Show password">
+            <span class="eye-symbol" aria-hidden="true"></span>
+          </button>
+        </div>
+        {{ password_form.new_password2.errors }}
+      </label>
+      <button class="btn btn-secondary wide" type="submit">Update Password</button>
+    </form>
+  </section>
+</section>
+{% endblock %}
